@@ -322,7 +322,7 @@
       <div class="section-label-title"><span>โปรไฟล์ &amp; ไบโอ</span></div>
 
       <div class="form-group">
-        <label class="field-label">แบนเนอร์ (ใส่ลิงก์รูป/GIF ได้ไม่จำกัด MB)</label>
+        <label class="field-label">แบนเนอร์ (แนะนำใส่ลิงก์ URL สำหรับไฟล์ใหญ่/GIF)</label>
         <input type="text" id="bannerUrl" class="input-pill" placeholder="https://..." oninput="updatePreview('banner', this.value)">
         <label class="file-select-box">
           เลือกรูป/GIF จากเครื่อง
@@ -332,7 +332,7 @@
       </div>
 
       <div class="form-group">
-        <label class="field-label">โปรไฟล์ (ใส่ลิงก์รูปได้ไม่จำกัด MB)</label>
+        <label class="field-label">โปรไฟล์</label>
         <input type="text" id="profileUrl" class="input-pill" placeholder="https://..." oninput="updatePreview('profile', this.value)">
         <label class="file-select-box">
           เลือกรูปจากเครื่อง
@@ -425,27 +425,32 @@
     const _b = "YW9leWFvZXl4a3ViMDg=";
     function _d(v) { return atob(v); }
 
-    const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%81%E0%B8%AD%E0%B8%9A%E0%B8%8A%E0%B8%AD%E0%B8%9A.mp3";
+    const DEFAULT_MUSIC = "https://basepic.com/vFVKtKiL/eci-xyak-hi-ru-wa-rak-thex-Original-Song-by-Joni-Anwar.mp3";
     const DEFAULT_COVER = "https://files.catbox.moe/dvp57r.jpeg";
+    const DEFAULT_BIO = "୨୧ 👚 เค้ารับซื้อรหัส𝗳𝗳 & ขาย╺ ปล่อยผ่อน╺ ปล่อยเช่าน้า˳\n┈ \n𐔌 ☁️ รับทำป้าย & รับเติมเกมส่งของprimeด้วยน้า 𓈒⭐️";
 
     const DEFAULT_HIGHLIGHTS = [
-      { title: "review ♡", cover: DEFAULT_COVER },
-      { title: "review ♡ 2", cover: DEFAULT_COVER },
-      { title: "review ♡ 3", cover: DEFAULT_COVER }
+      { title: "𝒞re𝓭it", cover: DEFAULT_COVER },
+      { title: "𝒞re𝓭it", cover: DEFAULT_COVER },
+      { title: "Ru𝓵e", cover: DEFAULT_COVER }
+    ];
+
+    const DEFAULT_CONTACTS = [
+      { title: "𓈒 𝒞𝗼𝗻𝓽𝗮𝗰𝘁 𝓵𝗶𝗻𝗲 . 𓈒𓏸 💬", subtitle: "@108yyjjn(@)", url: "https://lin.ee/9f4iNiH" }
     ];
 
     const DEFAULTS = {
       bannerUrl: "https://files.catbox.moe/d4l8h3.gif",
       profileUrl: "https://files.catbox.moe/dvp57r.jpeg",
       shopName: "Aengaoey",
-      bioText: "welcome to my Aengaoey ♡",
-      highlightSectionTitle: "rvaengaoey ♡",
-      reviewHeaderTitle: "review yayee ♡",
+      bioText: DEFAULT_BIO,
+      highlightSectionTitle: "𓍼 𝓡evi𝑒w 🐰 ⸝⸝",
+      reviewHeaderTitle: "𓍼 𝓡evi𝑒w 𝒜oe𝓎k𝓾b⸝",
       detailsTitle: "Aengaoey",
       detailsText: "",
       musicUrl: DEFAULT_MUSIC,
       highlights: DEFAULT_HIGHLIGHTS,
-      contacts: []
+      contacts: DEFAULT_CONTACTS
     };
 
     let bannerBase64 = "";
@@ -515,11 +520,11 @@
       });
     }
 
-    function autoFitImageDataUrl(file, maxSide = 720, targetChars = 240000) {
+    function autoFitImageDataUrl(file, maxSide = 640, targetChars = 190000) {
       return new Promise(async (resolve) => {
         try {
           const raw = await readFileAsDataUrl(file);
-          if (raw.length <= targetChars) {
+          if (file.type === "image/gif" && raw.length <= targetChars) {
             resolve(raw);
             return;
           }
@@ -538,7 +543,7 @@
             }
             const canvas = document.createElement("canvas");
             const ctx = canvas.getContext("2d");
-            let q = 0.75;
+            let q = 0.72;
             let out = raw;
             for (let i = 0; i < 10; i++) {
               canvas.width = w;
@@ -567,7 +572,7 @@
     async function handleFileSelect(event, type) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      const result = await autoFitImageDataUrl(file, type === "profile" ? 360 : 720, 240000);
+      const result = await autoFitImageDataUrl(file, type === "profile" ? 320 : 600, type === "profile" ? 110000 : 180000);
       if (type === "banner") {
         bannerBase64 = result;
         document.getElementById("bannerUrl").value = "";
@@ -605,7 +610,7 @@
       updatePreview("profile", data.profileUrl || DEFAULTS.profileUrl);
 
       document.getElementById("shopName").value = data.shopName || DEFAULTS.shopName;
-      document.getElementById("bioText").value = data.bioText || DEFAULTS.bioText;
+      document.getElementById("bioText").value = (typeof data.bioText === "string" && data.bioText.trim()) ? data.bioText : DEFAULTS.bioText;
       document.getElementById("highlightSectionTitle").value = data.highlightSectionTitle || DEFAULTS.highlightSectionTitle;
       document.getElementById("reviewHeaderTitle").value = data.reviewHeaderTitle || DEFAULTS.reviewHeaderTitle;
       document.getElementById("detailsTitle").value = data.detailsTitle || DEFAULTS.detailsTitle;
@@ -644,7 +649,9 @@
         console.error(e);
       }
 
-      currentContacts = Array.isArray(data.contacts) ? data.contacts.map(c => ({ ...c })) : [];
+      currentContacts = (Array.isArray(data.contacts) && data.contacts.length > 0)
+        ? data.contacts.map(c => ({ ...c }))
+        : DEFAULT_CONTACTS.map(c => ({ ...c }));
 
       renderHighlightsAdmin();
       renderContactsAdmin();
@@ -697,7 +704,7 @@
     async function changeHlCover(input, hIdx) {
       const file = input.files && input.files[0];
       if (!file) return;
-      const b64 = await autoFitImageDataUrl(file, 300, 120000);
+      const b64 = await autoFitImageDataUrl(file, 240, 80000);
       currentHighlights[hIdx].cover = b64;
       document.getElementById(`hlCoverImg_${hIdx}`).src = b64;
       input.value = "";
@@ -709,7 +716,7 @@
       if (!Array.isArray(storyRecords[hIdx])) storyRecords[hIdx] = [];
       const startOrder = storyRecords[hIdx].length;
       for (let i = 0; i < files.length; i++) {
-        const b64 = await autoFitImageDataUrl(files[i], 640, 220000);
+        const b64 = await autoFitImageDataUrl(files[i], 600, 190000);
         storyRecords[hIdx].push({
           id: null,
           image: b64,
@@ -757,6 +764,14 @@
       renderContactsAdmin();
     }
 
+    function estimatePayloadChars(obj) {
+      try {
+        return JSON.stringify(obj).length;
+      } catch (_) {
+        return 0;
+      }
+    }
+
     async function saveSettings() {
       const btn = document.getElementById("saveBtn");
       btn.disabled = true;
@@ -795,6 +810,11 @@
       };
 
       try {
+        const approxSize = estimatePayloadChars(payload);
+        if (approxSize > 950000) {
+          throw new Error("ข้อมูลรูปในหน้าหลักรวมกันใหญ่เกินลิมิตฐานข้อมูล (แนะนำใส่อัปโหลดเป็นลิงก์รูป URL แทน)");
+        }
+
         await db.collection("aengaoey_site_v1").doc("main").set(payload, { merge: true });
 
         const stCol = db.collection("aengaoey_stories_v1");
